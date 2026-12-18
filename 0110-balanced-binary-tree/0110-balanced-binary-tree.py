@@ -1,26 +1,24 @@
+# Definition for a binary tree node.
+# class TreeNode:
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
 class Solution:
-    def isBalanced(self, root: Optional[TreeNode]) -> bool:
-        if not root:
-            return True
+    balanced = True
 
-        stack = [(root, False)]
-        heights = {}
+    def getHeights(self, root: TreeNode | None) -> int:
+        if root is None or not self.balanced:
+            return 0
+        hl = self.getHeights(root.left) + 1
+        hr = self.getHeights(root.right) + 1
+        if abs(hl - hr) > 1:
+            self.balanced = False
+            return 0
+        return max(hl,hr)
 
-        while stack:
-            node, visited = stack.pop()
 
-            if visited:
-                left_h = heights.pop(node.left) if node.left else 0
-                right_h = heights.pop(node.right) if node.right else 0
-                if abs(left_h - right_h) > 1:
-                    return False
-                heights[node] = 1 + max(left_h, right_h)
-            else:
-                # Push parent first so children finish before it is popped
-                stack.append((node, True))
-                if node.right:
-                    stack.append((node.right, False))
-                if node.left:
-                    stack.append((node.left, False))
-
-        return True
+    def isBalanced(self, root: TreeNode | None) -> bool:
+        self.balanced = True
+        self.getHeights(root)
+        return self.balanced
