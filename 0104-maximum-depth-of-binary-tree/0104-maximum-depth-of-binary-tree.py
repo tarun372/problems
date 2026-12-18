@@ -3,4 +3,19 @@ class Solution:
         if not root:
             return 0
 
-        return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))
+        curr_level = [root]
+        depth = 0
+
+        while curr_level:
+            next_level = []
+
+            for node in curr_level:
+                if node.left:
+                    next_level.append(node.left)
+                if node.right:
+                    next_level.append(node.right)
+
+            curr_level = next_level
+            depth += 1
+
+        return depth
