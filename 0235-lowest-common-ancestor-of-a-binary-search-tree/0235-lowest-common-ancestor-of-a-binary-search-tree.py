@@ -3,12 +3,12 @@ class Solution:
         curr = root
 
         while curr:
-            # Both nodes are in the left subtree
+            # Both p and q lie in the left subtree
             if p.val < curr.val and q.val < curr.val:
                 curr = curr.left
-            # Both nodes are in the right subtree
+            # Both p and q lie in the right subtree
             elif p.val > curr.val and q.val > curr.val:
                 curr = curr.right
-            # Split point found (or curr equals p or q)
+            # Split point found (opposite sides, or curr equals p or q)
             else:
                 return curr
