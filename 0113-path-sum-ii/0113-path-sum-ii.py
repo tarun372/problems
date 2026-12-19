@@ -1,25 +1,33 @@
 class Solution:
     def pathSum(self, root: Optional[TreeNode], targetSum: int) -> List[List[int]]:
+        if not root:
+            return []
+
         res = []
         path = []
+        stack = [(root, targetSum, False)]
 
-        def dfs(node, remaining):
-            if not node:
-                return
+        while stack:
+            node, remaining, visited = stack.pop()
+
+            if visited:
+                path.pop()
+                continue
 
             path.append(node.val)
 
-            # Snapshot the path only at a true leaf matching the remaining sum
             if not node.left and not node.right:
                 if node.val == remaining:
                     res.append(path.copy())
+                # Leaves have no children to visit, so pop immediately
+                path.pop()
             else:
+                # Push leave marker first so path pops after both subtrees finish
+                stack.append((node, 0, True))
                 next_remaining = remaining - node.val
-                dfs(node.left, next_remaining)
-                dfs(node.right, next_remaining)
+                if node.right:
+                    stack.append((node.right, next_remaining, False))
+                if node.left:
+                    stack.append((node.left, next_remaining, False))
 
-            # Undo the choice before returning to the parent branch
-            path.pop()
-
-        dfs(root, targetSum)
         return res
