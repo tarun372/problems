@@ -1,0 +1,14 @@
+class Solution:
+    def hasPathSum(self, root: Optional[TreeNode], targetSum: int) -> bool:
+        if not root:
+            return False
+
+        # Only accept a match at a true leaf (no left or right child)
+        if not root.left and not root.right:
+            return root.val == targetSum
+
+        remaining = targetSum - root.val
+        return (
+            self.hasPathSum(root.left, remaining)
+            or self.hasPathSum(root.right, remaining)
+        )
