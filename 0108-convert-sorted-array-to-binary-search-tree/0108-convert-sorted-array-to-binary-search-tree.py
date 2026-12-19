@@ -1,16 +1,25 @@
 class Solution:
     def sortedArrayToBST(self, nums: List[int]) -> Optional[TreeNode]:
-        def build(left, right):
-            # Base case: empty range means no node belongs here
-            if left > right:
-                return None
+        if not nums:
+            return None
 
-            # Left-middle index splits remaining elements as evenly as possible
+        n = len(nums)
+        root = TreeNode(nums[(n - 1) // 2])
+        # Store (node, left_bound, right_bound) of the range that produced node
+        stack = [(root, 0, n - 1)]
+
+        while stack:
+            node, left, right = stack.pop()
             mid = (left + right) // 2
-            root = TreeNode(nums[mid])
 
-            root.left = build(left, mid - 1)
-            root.right = build(mid + 1, right)
-            return root
+            if mid + 1 <= right:
+                r_mid = (mid + 1 + right) // 2
+                node.right = TreeNode(nums[r_mid])
+                stack.append((node.right, mid + 1, right))
 
-        return build(0, len(nums) - 1)
+            if left <= mid - 1:
+                l_mid = (left + mid - 1) // 2
+                node.left = TreeNode(nums[l_mid])
+                stack.append((node.left, left, mid - 1))
+
+        return root
