@@ -1,4 +1,4 @@
-from collections import deque
+from collections import defaultdict, deque
 
 
 class Solution:
@@ -7,30 +7,28 @@ class Solution:
         if endWord not in word_set:
             return 0
 
-        # Prevent revisiting beginWord if it happens to appear in wordList
-        word_set.discard(beginWord)
         word_len = len(beginWord)
+        # Map each 1-character wildcard pattern (e.g., "h*t") to matching words
+        buckets = defaultdict(list)
+        for word in word_set:
+            for i in range(word_len):
+                pattern = word[:i] + "*" + word[i + 1 :]
+                buckets[pattern].append(word)
+
+        visited = {beginWord}
         queue = deque([(beginWord, 1)])
 
         while queue:
             word, length = queue.popleft()
 
             for i in range(word_len):
-                orig = word[i]
-                prefix = word[:i]
-                suffix = word[i + 1 :]
-
-                for c in "abcdefghijklmnopqrstuvwxyz":
-                    if c == orig:
-                        continue
-                    candidate = prefix + c + suffix
-
-                    if candidate == endWord:
+                pattern = word[:i] + "*" + word[i + 1 :]
+                # Pop removes the bucket immediately to avoid rescanning the same clique
+                for neighbor in buckets.pop(pattern, ()):
+                    if neighbor == endWord:
                         return length + 1
-
-                    if candidate in word_set:
-                        # Remove on enqueue so each word is queued at most once
-                        word_set.remove(candidate)
-                        queue.append((candidate, length + 1))
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        queue.append((neighbor, length + 1))
 
         return 0
